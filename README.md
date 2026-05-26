@@ -26,6 +26,7 @@ Disclaimer: I am not responsible for any damage to your computer because of this
 ### Links
 
 Download on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/carpet-aternos-version)
+Download on [Modrinth](https://modrinth.com/mod/carpet-aternos-version)
 
 Support Discord: https://discord.gg/mZD8FnCJNc
 
