@@ -211,7 +211,7 @@ public class NBTSerializableValue extends Value implements ContainerValueInterfa
             );
             if (!list.isEmpty())
             {
-                inventory = (Container) list.get(world.getRandom().nextInt(list.size()));
+                inventory = (Container) list.get(world.random.nextInt(list.size()));
             }
         }
 
@@ -354,9 +354,9 @@ public class NBTSerializableValue extends Value implements ContainerValueInterfa
             ItemInput res = itemCache.get(itemString);  // [SCARY SHIT] persistent caches over server reloads
             if (res != null)
             {
-                return res.createItemStack(1);
+                return res.createItemStack(1, false);
             }
-            ItemInput parser = (new ItemParser(regs)).parse(new StringReader(itemString));
+            ItemParser.ItemResult parser = (new ItemParser(regs)).parse(new StringReader(itemString));
             res = new ItemInput(parser.item(), parser.components());
 
             itemCache.put(itemString, res);
@@ -364,7 +364,7 @@ public class NBTSerializableValue extends Value implements ContainerValueInterfa
             {
                 itemCache.clear();
             }
-            return res.createItemStack(1);
+            return res.createItemStack(1, false);
         }
         catch (CommandSyntaxException e)
         {

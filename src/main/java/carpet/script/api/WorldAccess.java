@@ -30,7 +30,6 @@ import carpet.script.value.ValueConversions;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -67,7 +66,6 @@ import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.level.storage.TagValueInput;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.tuple.Pair;
@@ -438,7 +436,6 @@ public class WorldAccess
 
         expression.addContextFunction("weather", -1, (c, t, lv) -> {
             ServerLevel world = ((CarpetContext) c).level();
-            MinecraftServer server = world.getServer();
 
             if (lv.isEmpty())//cos it can thunder when raining or when clear.
             {
@@ -446,7 +443,7 @@ public class WorldAccess
             }
 
             Value weather = lv.get(0);
-            WeatherData worldProperties = server.getWeatherData();
+            ServerLevelData worldProperties = Vanilla.ServerLevel_getWorldProperties(world);
             if (lv.size() == 1)
             {
                 return new NumericValue(switch (weather.getString().toLowerCase(Locale.ROOT))
@@ -462,9 +459,9 @@ public class WorldAccess
                 int ticks = NumericValue.asNumber(lv.get(1), "tick_time in 'weather'").getInt();
                 switch (weather.getString().toLowerCase(Locale.ROOT))
                 {
-                    case "clear" -> server.setWeatherParameters(ticks, 0, false, false);
-                    case "rain" -> server.setWeatherParameters(0, ticks, true, false);
-                    case "thunder" -> server.setWeatherParameters(
+                    case "clear" -> world.setWeatherParameters(ticks, 0, false, false);
+                    case "rain" -> world.setWeatherParameters(0, ticks, true, false);
+                    case "thunder" -> world.setWeatherParameters(
                             0,
                             ticks,//this is used to set thunder time, idk why...
                             true,
@@ -573,9 +570,9 @@ public class WorldAccess
         expression.addContextFunction("in_slime_chunk", -1, (c, t, lv) ->
         {
             BlockPos pos = BlockArgument.findIn((CarpetContext) c, lv, 0).block.getPos();
-            ChunkPos chunkPos = ChunkPos.containing(pos);
+            ChunkPos chunkPos = new ChunkPos(pos);
             return BooleanValue.of(WorldgenRandom.seedSlimeChunk(
-                    chunkPos.x(), chunkPos.z(),
+                    chunkPos.x, chunkPos.z,
                     ((CarpetContext) c).level().getSeed(),
                     987234911L
             ).nextInt(10) == 0);
@@ -627,7 +624,7 @@ public class WorldAccess
             {
                 force = lv.get(locator.offset).getBoolean();
             }
-            return BooleanValue.of(canHasChunk(((CarpetContext) c).level(), ChunkPos.containing(pos), null, force));
+            return BooleanValue.of(canHasChunk(((CarpetContext) c).level(), new ChunkPos(pos), null, force));
         });
 
         expression.addContextFunction("generation_status", -1, (c, t, lv) ->
@@ -654,14 +651,14 @@ public class WorldAccess
             {
                 for (long key : levelTickets.keySet())
                 {
-                    ChunkPos chpos = ChunkPos.unpack(key);
+                    ChunkPos chpos = new ChunkPos(key);
                     for (Ticket ticket : levelTickets.get(key))
                     {
                         res.add(ListValue.of(
                                 new StringValue(ticket.getType().toString()),
                                 new NumericValue(33 - ticket.getTicketLevel()),
-                                new NumericValue(chpos.x()),
-                                new NumericValue(chpos.z())
+                                new NumericValue(chpos.x),
+                                new NumericValue(chpos.z)
                         ));
                     }
                 }
@@ -670,7 +667,7 @@ public class WorldAccess
             {
                 BlockArgument blockArgument = BlockArgument.findIn((CarpetContext) c, lv, 0);
                 BlockPos pos = blockArgument.block.getPos();
-                List<Ticket> tickets = levelTickets.get(ChunkPos.containing(pos).pack());
+                List<Ticket> tickets = levelTickets.get(new ChunkPos(pos).toLong());
                 if (tickets != null)
                 {
                     for (Ticket ticket : tickets)
@@ -706,7 +703,7 @@ public class WorldAccess
                 booleanStateTest(c, "block_tick", lv, (s, p) ->
                 {
                     ServerLevel w = ((CarpetContext) c).level();
-                    s.randomTick(w, p, w.getRandom());
+                    s.randomTick(w, p, w.random);
                     return true;
                 }));
 
@@ -716,7 +713,7 @@ public class WorldAccess
                     ServerLevel w = ((CarpetContext) c).level();
                     if (s.isRandomlyTicking() || s.getFluidState().isRandomlyTicking())
                     {
-                        s.randomTick(w, p, w.getRandom());
+                        s.randomTick(w, p, w.random);
                     }
                     return true;
                 }));
@@ -1577,7 +1574,7 @@ public class WorldAccess
                                     world.getChunk(chpos.getWorldPosition()).getAllReferences();
                             if (references.containsKey(configuredStructure) && references.get(configuredStructure) != null)
                             {
-                                references.get(configuredStructure).remove(structureChunkPos.pack());
+                                references.get(configuredStructure).remove(structureChunkPos.toLong());
                             }
                         }
                     }
@@ -1698,7 +1695,7 @@ public class WorldAccess
                 throw new InternalExpressionException("Ticket radius should be between 1 and 32 chunks");
             }
             // due to types we will wing it:
-            ChunkPos target = ChunkPos.containing(pos);
+            ChunkPos target = new ChunkPos(pos);
             if (ticket == TicketType.PORTAL) // portal
             {
                 cc.level().getChunkSource().addTicketWithRadius(TicketType.PORTAL, target, radius);

@@ -34,8 +34,9 @@ public abstract class MinecraftServer_scarpetMixin extends ReentrantBlockableEve
 {
     private CarpetScriptServer scriptServer;
 
-    public MinecraftServer_scarpetMixin(String name, boolean propagatesCrashes) {
-        super(name, propagatesCrashes);
+    public MinecraftServer_scarpetMixin(String string_1)
+    {
+        super(string_1);
     }
 
     @Shadow protected abstract void tickServer(BooleanSupplier booleanSupplier_1);
@@ -101,7 +102,7 @@ public abstract class MinecraftServer_scarpetMixin extends ReentrantBlockableEve
     @Override
     public void reloadAfterReload(RegistryAccess newRegs)
     {
-        resources.managers().updateComponentsAndStaticRegistryTags();
+        resources.managers().updateStaticRegistryTags();
         getPlayerList().saveAll();
         getPlayerList().reloadResources();
         functionManager.replaceLibrary(this.resources.managers().getFunctionLibrary());

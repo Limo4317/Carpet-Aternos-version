@@ -8,7 +8,6 @@ import carpet.api.settings.SettingsManager;
 import carpet.fakes.MinecraftServerInterface;
 import carpet.logging.HUDController;
 import carpet.network.ServerNetworkHandler;
-import carpet.patches.EntityPlayerMPFake;
 import carpet.script.CarpetEventServer;
 import carpet.script.CarpetExpression;
 import carpet.script.CarpetScriptHost;
@@ -125,10 +124,6 @@ public class Carpet
     @Nullable
     public static String isModdedPlayer(Player p)
     {
-        if (p instanceof final EntityPlayerMPFake fake)
-        {
-            return fake.isAShadow ? "shadow" : "fake";
-        }
         return null;
     }
 

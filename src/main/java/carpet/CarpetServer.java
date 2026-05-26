@@ -13,7 +13,6 @@ import carpet.commands.InfoCommand;
 import carpet.commands.LogCommand;
 import carpet.commands.MobAICommand;
 import carpet.commands.PerimeterInfoCommand;
-import carpet.commands.PlayerCommand;
 import carpet.commands.ProfileCommand;
 import carpet.script.ScriptCommand;
 import carpet.commands.SpawnCommand;
@@ -127,7 +126,6 @@ public class CarpetServer // static for now - easier to handle all around the co
         CounterCommand.register(dispatcher, commandBuildContext);
         LogCommand.register(dispatcher, commandBuildContext);
         SpawnCommand.register(dispatcher, commandBuildContext);
-        PlayerCommand.register(dispatcher, commandBuildContext);
         InfoCommand.register(dispatcher, commandBuildContext);
         DistanceCommand.register(dispatcher, commandBuildContext);
         PerimeterInfoCommand.register(dispatcher, commandBuildContext);
